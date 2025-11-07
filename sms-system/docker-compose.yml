@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 123
+      MYSQL_DATABASE: sms_service
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mysql_data:/var/lib/mysql
+      - ./mysql/initdb.sql:/docker-entrypoint-initdb.d/initdb.sql
+    networks:
+      - sms_network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_USER: root
+      RABBITMQ_DEFAULT_PASS: 123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - sms_network
+
+  producer:
+    build: ./producer
+    depends_on:
+      - rabbitmq
+    command: sh -c "sleep 60 && python producer.py"
+    networks:
+      - sms_network
+
+  consumer:
+    build: ./consumer
+    depends_on:
+      - rabbitmq
+      - mysql
+    command: sh -c "sleep 65 && python consumer.py"
+    networks:
+      - sms_network
+
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+    ports:
+      - "9090:9090"
+    networks:
+      - sms_network
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=root
+      - GF_SECURITY_ADMIN_PASSWORD=123
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - sms_network
+
+  node_exporter:
+    image: prom/node-exporter
+    container_name: node_exporter
+    ports:
+      - "9100:9100"
+    networks:
+      - sms_network
+
+networks:
+  sms_network:
+    driver: bridge
+

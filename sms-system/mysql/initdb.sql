@@ -1,0 +1,12 @@
+CREATE DATABASE IF NOT EXISTS sms_db;
+
+USE sms_db;
+
+CREATE TABLE IF NOT EXISTS messages (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  phone_number VARCHAR(20),
+  message TEXT,
+  status VARCHAR(50),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+

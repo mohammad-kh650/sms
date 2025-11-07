@@ -1,0 +1,81 @@
+{
+  "id": null,
+  "title": "SMS System Overview",
+  "tags": ["sms", "rabbitmq", "prometheus", "system"],
+  "timezone": "browser",
+  "schemaVersion": 36,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "📤 Messages Sent (Producer)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "increase(process_cpu_seconds_total[1m])", "legendFormat": "Producer CPU" }
+      ],
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 5 }
+    },
+    {
+      "type": "stat",
+      "title": "📥 Messages Received (Consumer)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "mysql_global_status_questions{instance=\"mysql:3306\"}", "legendFormat": "DB Queries" }
+      ],
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 5 }
+    },
+    {
+      "type": "graph",
+      "title": "🐇 RabbitMQ Queue Messages",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "rabbitmq_queue_messages_ready{queue=\"sms_queue\"}",
+          "legendFormat": "Messages ready"
+        },
+        {
+          "expr": "rabbitmq_queue_messages{queue=\"sms_queue\"}",
+          "legendFormat": "Total messages"
+        }
+      ],
+      "gridPos": { "x": 0, "y": 5, "w": 12, "h": 6 }
+    },
+    {
+      "type": "graph",
+      "title": "💾 MySQL Query Rate",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "rate(mysql_global_status_questions{instance=\"mysql:3306\"}[1m])", "legendFormat": "Query rate" }
+      ],
+      "gridPos": { "x": 12, "y": 5, "w": 12, "h": 6 }
+    },
+    {
+      "type": "graph",
+      "title": "🧠 CPU Usage (Node Exporter)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "100 - (avg by(instance) (irate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100)",
+          "legendFormat": "CPU usage (%)"
+        }
+      ],
+      "gridPos": { "x": 0, "y": 11, "w": 12, "h": 6 }
+    },
+    {
+      "type": "graph",
+      "title": "💾 Memory Usage (Node Exporter)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100",
+          "legendFormat": "Memory usage (%)"
+        }
+      ],
+      "gridPos": { "x": 12, "y": 11, "w": 12, "h": 6 }
+    }
+  ],
+  "time": { "from": "now-15m", "to": "now" },
+  "templating": { "list": [] }
+}
+

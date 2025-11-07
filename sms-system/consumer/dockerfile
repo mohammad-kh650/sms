@@ -1,0 +1,6 @@
+FROM python:3.10
+WORKDIR /app
+COPY consumer.py .
+RUN pip install pika mysql-connector-python
+CMD ["python", "consumer.py"]
+
